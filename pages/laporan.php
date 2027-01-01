@@ -10,8 +10,8 @@ $sampai = tanggal_valid($_GET['sampai'] ?? '') ? $_GET['sampai'] : date('Y-m-t')
 $id_kat = (int)($_GET['kategori'] ?? 0);
 $err = '';
 if ($dari > $sampai) {
-    $err = 'Tanggal "dari" tidak boleh setelah tanggal "sampai". Periode ditukar otomatis.';
-    $tmp = $dari; $dari = $sampai; $sampai = $tmp;
+    // BETWEEN dengan batas terbalik tidak menghasilkan baris, jadi rekap tampil kosong
+    $err = 'Periode tidak valid: tanggal "dari" tidak boleh setelah tanggal "sampai".';
 }
 
 // daftar kategori untuk pilihan filter
@@ -190,7 +190,7 @@ include '../layout/header.php';
         <thead><tr><th>No</th><th>Tanggal</th><th>Keterangan</th><th class="text-end">Jumlah</th></tr></thead>
         <tbody>
           <?php foreach ($rincian as $i => $t) { ?>
-            <tr><td><?= $i + 1 ?></td><td class="text-nowrap"><?= tgl($t['tanggal']) ?></td><td><?= h($t['keterangan']) ?></td><td class="text-end text-nowrap"><?= rupiah($t['nominal']) ?></td></tr>
+            <tr><td><?= $i + 1 ?></td><td class="text-nowrap"><?= tgl($t['tanggal']) ?></td><td><?= $t['keterangan'] != '' ? h($t['keterangan']) : '<span class="muted">-</span>' ?></td><td class="text-end text-nowrap"><?= rupiah($t['nominal']) ?></td></tr>
           <?php } ?>
           <?php if (!$rincian) { ?>
             <tr><td colspan="4" class="text-center muted py-4">Data tidak ditemukan</td></tr>

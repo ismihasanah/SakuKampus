@@ -24,7 +24,7 @@ function total_jenis(string $jenis, string $dari = '1000-01-01', string $sampai 
 // teks perubahan dibanding bulan lalu: ▲ 12% / ▼ 18%
 function perubahan(float|int $sekarang, float|int $lalu, bool $naik_bagus = true): string {
     if (!$lalu && !$sekarang) return 'Belum ada data bulan lalu';
-    $persen = $lalu ? ($sekarang - $lalu) / $lalu * 100 : 100;
+    $persen = $lalu ? ($sekarang - $lalu) / abs($lalu) * 100 : 100;
     $naik = $persen >= 0;
     $kelas = ($naik == $naik_bagus) ? 'up' : 'down';
     return '<span class="' . $kelas . '"><b>' . ($naik ? '▲' : '▼') . ' ' . abs(round($persen)) . '%</b></span> dari bulan lalu';
@@ -34,7 +34,9 @@ $masuk = total_jenis('Pemasukan', $awal, $akhir);
 $keluar = total_jenis('Pengeluaran', $awal, $akhir);
 $masuk_lalu = total_jenis('Pemasukan', $awal_lalu, $akhir_lalu);
 $keluar_lalu = total_jenis('Pengeluaran', $awal_lalu, $akhir_lalu);
-$saldo = total_jenis('Pemasukan') - total_jenis('Pengeluaran');
+$total_masuk = total_jenis('Pemasukan');      // semua waktu
+$total_keluar = total_jenis('Pengeluaran');   // semua waktu
+$saldo = $total_masuk - $total_keluar;
 $saldo_awal_bulan = $saldo - ($masuk - $keluar);
 
 // grafik 6 bulan terakhir
@@ -93,16 +95,16 @@ include 'layout/header.php';
   </div>
   <div class="col-md-4">
     <div class="card stat h-100"><div class="card-body">
-      <div class="label"><span class="stat-icon"><i class="fas fa-arrow-down"></i></span> Pemasukan bulan ini</div>
-      <div class="value"><?php echo rupiah($masuk); ?></div>
-      <div class="meta"><?php echo perubahan($masuk, $masuk_lalu, true); ?></div>
+      <div class="label"><span class="stat-icon"><i class="fas fa-arrow-down"></i></span> Total pemasukan</div>
+      <div class="value"><?php echo rupiah($total_masuk); ?></div>
+      <div class="meta">Bulan ini <?php echo rupiah($masuk); ?> · <?php echo perubahan($masuk, $masuk_lalu, true); ?></div>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card stat h-100"><div class="card-body">
-      <div class="label"><span class="stat-icon"><i class="fas fa-arrow-up"></i></span> Pengeluaran bulan ini</div>
-      <div class="value"><?php echo rupiah($keluar); ?></div>
-      <div class="meta"><?php echo perubahan($keluar, $keluar_lalu, false); ?></div>
+      <div class="label"><span class="stat-icon"><i class="fas fa-arrow-up"></i></span> Total pengeluaran</div>
+      <div class="value"><?php echo rupiah($total_keluar); ?></div>
+      <div class="meta">Bulan ini <?php echo rupiah($keluar); ?> · <?php echo perubahan($keluar, $keluar_lalu, false); ?></div>
     </div></div>
   </div>
 </div>
@@ -150,7 +152,7 @@ include 'layout/header.php';
         ?>
           <tr>
             <td class="text-nowrap"><?php echo tgl($data['tanggal']); ?></td>
-            <td><?php echo h($data['keterangan']); ?></td>
+            <td><?php echo $data['keterangan'] != '' ? h($data['keterangan']) : '<span class="muted">-</span>'; ?></td>
             <td class="text-nowrap"><span class="cat-dot" style="background:<?php echo warna_kategori($data['nama_kategori']); ?>"></span><?php echo h($data['nama_kategori']); ?></td>
             <td><span class="<?php echo $is_masuk ? 'badge-in' : 'badge-out'; ?>"><?php echo $data['jenis']; ?></span></td>
             <td class="text-end text-nowrap <?php echo $is_masuk ? 'amt-in' : 'amt-out'; ?>"><?php echo ($is_masuk ? '+ ' : '- ') . rupiah($data['nominal']); ?></td>

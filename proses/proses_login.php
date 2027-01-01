@@ -5,9 +5,11 @@ include '../config/fungsi.php';
 $username = aman($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
 
-if ($username == '' || $password == '') {
-    pesan('Username dan password wajib diisi.', '../auth/login.php');
-}
+$lama = ['username' => $_POST['username'] ?? ''];
+$galat = [];
+if ($username == '') $galat['username'] = 'Username / email wajib diisi.';
+if ($password == '') $galat['password'] = 'Kata sandi wajib diisi.';
+if ($galat) gagal_form($galat, $lama, '../auth/login.php');
 
 // boleh masuk dengan username atau email
 $query = mysqli_query($koneksi, "SELECT * FROM users WHERE username='$username' OR email='$username' LIMIT 1");
@@ -23,6 +25,7 @@ if ($data && password_verify($password, $data['password'])) {
     }
     pesan('Login berhasil. Selamat datang kembali, ' . $data['nama'] . '!', '../index.php', 'success');
 } else {
-    pesan('Username atau password salah.', '../auth/login.php');
+    $_SESSION['form'] = ['galat' => [], 'lama' => $lama];
+    pesan('Username / email atau kata sandi salah.', '../auth/login.php');
 }
 ?>

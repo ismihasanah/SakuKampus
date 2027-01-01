@@ -34,7 +34,8 @@ function tanggal_valid(mixed $tanggal): bool {
 // tampilkan pesan SweetAlert2 via session flash lalu pindah halaman
 function pesan(string $teks, string $halaman, string $ikon = ''): never {
     if ($ikon === '') {
-        $ikon = preg_match('/berhasil|disimpan|diubah|dihapus/i', $teks) ? 'success' : 'error';
+        // hanya pesan "... berhasil ..." yang dianggap sukses ("tidak bisa dihapus" tetap error)
+        $ikon = preg_match('/berhasil/i', $teks) ? 'success' : 'error';
     }
     $_SESSION['swal'] = [
         'icon'  => $ikon,
@@ -43,6 +44,35 @@ function pesan(string $teks, string $halaman, string $ikon = ''): never {
     ];
     header("Location: $halaman");
     exit;
+}
+
+// kembali ke form dengan pesan kesalahan per kolom; isian lama (selain kata sandi) disimpan
+function gagal_form(array $galat, array $lama, string $halaman): never {
+    $_SESSION['form'] = ['galat' => $galat, 'lama' => $lama];
+    header("Location: $halaman");
+    exit;
+}
+
+// ambil pesan kesalahan & isian lama dari session (sekali pakai)
+function ambil_form(): array {
+    $form = $_SESSION['form'] ?? ['galat' => [], 'lama' => []];
+    unset($_SESSION['form']);
+    return $form;
+}
+
+// pesan kesalahan di bawah kolom form
+function teks_galat(array $galat, string $kolom): string {
+    return isset($galat[$kolom]) ? '<div class="invalid-feedback">' . h($galat[$kolom]) . '</div>' : '';
+}
+
+// pesan kesalahan nominal transaksi, atau '' bila valid
+function cek_nominal(mixed $nominal): string {
+    if (!is_string($nominal) || trim($nominal) === '') return 'Nominal wajib diisi dengan angka.';
+    if (!is_numeric($nominal)) return 'Nominal harus berupa angka.';
+    if ($nominal < 0) return 'Nominal tidak boleh negatif.';
+    if ($nominal < 1) return 'Nominal harus lebih besar dari 0.';
+    if ($nominal >= 10000000000) return 'Nominal terlalu besar.';
+    return '';
 }
 
 // render script SweetAlert2 jika ada pesan di session

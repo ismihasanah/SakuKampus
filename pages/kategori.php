@@ -71,14 +71,14 @@ if ($filter != 'Pemasukan' && $filter != 'Pengeluaran') $filter = '';
           <a href="../proses/hapus_kategori.php?id=<?php echo $data['id_kategori']; ?>" class="btn btn-outline-danger btn-sm btn-konfirmasi"
              data-pesan="Yakin ingin menghapus kategori <?php echo h($data['nama_kategori']); ?>?"
              data-ikon="warning" data-ya="Ya, Hapus">
-            <i class="fas fa-trash-alt"></i> Delete
+            <i class="fas fa-trash-alt"></i> Hapus
           </a>
         </td>
       </tr>
     <?php
     }
     if ($no == 1) {
-        echo '<tr><td colspan="5" class="text-center muted py-4">Data tidak ditemukan</td></tr>';
+        echo '<tr><td colspan="5" class="text-center muted py-4">Belum ada kategori. Klik "Tambah Kategori" untuk membuatnya.</td></tr>';
     }
     ?>
   </tbody>
@@ -137,7 +137,7 @@ if ($filter != 'Pemasukan' && $filter != 'Pengeluaran') $filter = '';
             <label for="edit-nama" class="form-label">Nama Kategori</label>
             <input type="text" class="form-control" id="edit-nama" name="nama_kategori" maxlength="50" required>
           </div>
-          <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Update</button></div>
+          <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Simpan</button></div>
         </form>
       </div>
     </div>

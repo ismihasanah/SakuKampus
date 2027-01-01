@@ -112,8 +112,9 @@ h1, h2, h3, h4, h5 { color: var(--ink); }
 .table td { padding: 12px; border-bottom-color: var(--line); vertical-align: middle; }
 .table tbody tr:hover td { background: var(--blue-25); }
 .table tfoot td { font-weight: 800; background: var(--blue-25); border-bottom: 0; }
-.amt-in { color: var(--green); font-weight: 700; }
-.amt-out { color: var(--red); font-weight: 700; }
+.table td.amt-in { color: var(--green); font-weight: 700; }
+.table td.amt-out { color: var(--red); font-weight: 700; }
+.table td.muted { color: var(--muted); }
 .cat-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
 
 /* badge jenis */

@@ -5,6 +5,7 @@ if (isset($_SESSION['id_user'])) {
     header("Location: ../index.php");
     exit;
 }
+['galat' => $galat, 'lama' => $lama] = ambil_form();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -32,17 +33,19 @@ if (isset($_SESSION['id_user'])) {
     <form action="../proses/proses_login.php" method="POST" novalidate>
       <div class="mb-3">
         <label for="username" class="form-label">Username / Email</label>
-        <div class="input-group">
+        <div class="input-group has-validation">
           <span class="input-group-text"><i class="fas fa-user"></i></span>
-          <input type="text" class="form-control" id="username" name="username"
-            placeholder="Username atau email" required>
+          <input type="text" class="form-control<?= isset($galat['username']) ? ' is-invalid' : '' ?>" id="username" name="username"
+            placeholder="Username atau email" value="<?= h($lama['username'] ?? '') ?>" required>
+          <?= teks_galat($galat, 'username') ?>
         </div>
       </div>
       <div class="mb-3">
         <label for="password" class="form-label">Kata sandi</label>
-        <div class="input-group">
+        <div class="input-group has-validation">
           <span class="input-group-text"><i class="fas fa-lock"></i></span>
-          <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan kata sandi" required>
+          <input type="password" class="form-control<?= isset($galat['password']) ? ' is-invalid' : '' ?>" id="password" name="password" placeholder="Masukkan kata sandi" required>
+          <?= teks_galat($galat, 'password') ?>
         </div>
       </div>
       <div class="form-check mb-4">

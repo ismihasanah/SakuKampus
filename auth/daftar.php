@@ -5,6 +5,7 @@ if (isset($_SESSION['id_user'])) {
     header("Location: ../index.php");
     exit;
 }
+['galat' => $galat, 'lama' => $lama] = ambil_form();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -32,23 +33,33 @@ if (isset($_SESSION['id_user'])) {
     <form action="../proses/proses_daftar.php" method="POST" novalidate>
       <div class="mb-3">
         <label for="nama" class="form-label">Nama</label>
-        <input type="text" class="form-control" id="nama" name="nama" maxlength="100" placeholder="Nama lengkap" required>
+        <input type="text" class="form-control<?= isset($galat['nama']) ? ' is-invalid' : '' ?>" id="nama" name="nama" maxlength="100" placeholder="Nama lengkap" value="<?= h($lama['nama'] ?? '') ?>" required>
+        <?= teks_galat($galat, 'nama') ?>
       </div>
       <div class="mb-3">
         <label for="username" class="form-label">Username</label>
-        <input type="text" class="form-control" id="username" name="username" maxlength="50" placeholder="contoh: Jhon Doe" required>
+        <input type="text" class="form-control<?= isset($galat['username']) ? ' is-invalid' : '' ?>" id="username" name="username" maxlength="50" placeholder="contoh: budi.santoso" value="<?= h($lama['username'] ?? '') ?>" required>
+        <?= teks_galat($galat, 'username') ?>
       </div>
       <div class="mb-3">
         <label for="email" class="form-label">Email</label>
-        <input type="email" class="form-control" id="email" name="email" maxlength="120" placeholder="nama@kampus.ac.id" required>
+        <input type="email" class="form-control<?= isset($galat['email']) ? ' is-invalid' : '' ?>" id="email" name="email" maxlength="120" placeholder="nama@kampus.ac.id" value="<?= h($lama['email'] ?? '') ?>" required>
+        <?= teks_galat($galat, 'email') ?>
       </div>
       <div class="mb-3">
         <label for="password" class="form-label">Kata sandi</label>
-        <input type="password" class="form-control" id="password" name="password" minlength="8" placeholder="Minimal 8 karakter" required>
+        <input type="password" class="form-control<?= isset($galat['password']) ? ' is-invalid' : '' ?>" id="password" name="password" minlength="8" placeholder="Minimal 8 karakter" autocomplete="new-password" required>
+        <?= teks_galat($galat, 'password') ?>
+      </div>
+      <div class="mb-3">
+        <label for="konfirmasi" class="form-label">Konfirmasi kata sandi</label>
+        <input type="password" class="form-control<?= isset($galat['konfirmasi']) ? ' is-invalid' : '' ?>" id="konfirmasi" name="konfirmasi" minlength="8" placeholder="Ulangi kata sandi" autocomplete="new-password" required>
+        <?= teks_galat($galat, 'konfirmasi') ?>
       </div>
       <div class="form-check mb-4">
-        <input class="form-check-input" type="checkbox" id="setuju" name="setuju" value="1" required>
+        <input class="form-check-input<?= isset($galat['setuju']) ? ' is-invalid' : '' ?>" type="checkbox" id="setuju" name="setuju" value="1"<?= !empty($lama['setuju']) ? ' checked' : '' ?> required>
         <label class="form-check-label" for="setuju">Saya setuju dengan syarat &amp; ketentuan</label>
+        <?= teks_galat($galat, 'setuju') ?>
       </div>
       <button type="submit" class="btn btn-primary w-100 py-2">Daftar</button>
     </form>

@@ -9,7 +9,7 @@ $jenis = $_POST['jenis'] ?? '';
 
 // validasi
 if ($nama_kategori == '') pesan('Nama kategori wajib diisi.', '../pages/kategori.php');
-if (strlen($nama_kategori) > 50) pesan('Nama kategori maksimal 50 karakter.', '../pages/kategori.php');
+if (mb_strlen(trim($_POST['nama_kategori'])) > 50) pesan('Nama kategori maksimal 50 karakter.', '../pages/kategori.php');
 if ($jenis != 'Pemasukan' && $jenis != 'Pengeluaran') pesan('Pilih jenis kategori.', '../pages/kategori.php');
 
 // data lama + jumlah transaksi yang memakai kategori ini

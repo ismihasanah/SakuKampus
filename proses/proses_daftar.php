@@ -6,20 +6,38 @@ $nama = aman($_POST['nama'] ?? '');
 $username = strtolower(aman($_POST['username'] ?? ''));
 $email = aman($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
+$konfirmasi = $_POST['konfirmasi'] ?? '';
 $setuju = $_POST['setuju'] ?? '';
 
-// validasi: field wajib tidak boleh kosong
-if (strlen($nama) < 3) pesan('Nama wajib diisi, minimal 3 huruf.', '../auth/daftar.php');
-if (!preg_match('/^[a-z0-9._]{3,50}$/', $username)) pesan('Username 3-50 karakter: huruf kecil, angka, titik, atau garis bawah.', '../auth/daftar.php');
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) pesan('Masukkan email yang valid.', '../auth/daftar.php');
-if (strlen($password) < 8) pesan('Kata sandi minimal 8 karakter.', '../auth/daftar.php');
-if ($setuju != '1') pesan('Centang persetujuan syarat & ketentuan terlebih dahulu.', '../auth/daftar.php');
+// validasi: kumpulkan pesan kesalahan untuk setiap kolom
+$galat = [];
+if ($nama == '') $galat['nama'] = 'Nama wajib diisi.';
+elseif (mb_strlen($nama) < 3) $galat['nama'] = 'Nama minimal 3 huruf.';
+
+if ($username == '') $galat['username'] = 'Username wajib diisi.';
+elseif (!preg_match('/^[a-z0-9._]{3,50}$/', $username)) $galat['username'] = 'Username 3-50 karakter: huruf kecil, angka, titik, atau garis bawah.';
+
+if ($email == '') $galat['email'] = 'Email wajib diisi.';
+elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $galat['email'] = 'Format email tidak valid.';
+
+if ($password == '') $galat['password'] = 'Kata sandi wajib diisi.';
+elseif (strlen($password) < 8) $galat['password'] = 'Kata sandi minimal 8 karakter.';
+
+if ($konfirmasi == '') $galat['konfirmasi'] = 'Konfirmasi kata sandi wajib diisi.';
+elseif ($konfirmasi !== $password) $galat['konfirmasi'] = 'Konfirmasi kata sandi tidak cocok.';
+
+if ($setuju != '1') $galat['setuju'] = 'Centang persetujuan syarat & ketentuan terlebih dahulu.';
 
 // cek data yang sudah terdaftar
 $cek = mysqli_query($koneksi, "SELECT username, email FROM users WHERE username='$username' OR email='$email'");
-if ($ada = mysqli_fetch_assoc($cek)) {
-    if ($ada['username'] == $username) pesan('Username sudah dipakai.', '../auth/daftar.php');
-    pesan('Email sudah terdaftar.', '../auth/daftar.php');
+while ($ada = mysqli_fetch_assoc($cek)) {
+    if (strcasecmp($ada['username'], $username) == 0) $galat['username'] ??= 'Username sudah dipakai.';
+    if (strcasecmp($ada['email'], $email) == 0) $galat['email'] ??= 'Email sudah terdaftar.';
+}
+
+if ($galat) {
+    $lama = ['nama' => $_POST['nama'] ?? '', 'username' => $_POST['username'] ?? '', 'email' => $_POST['email'] ?? '', 'setuju' => $setuju];
+    gagal_form($galat, $lama, '../auth/daftar.php');
 }
 
 // password disimpan dalam bentuk hash, bukan teks asli
@@ -28,13 +46,6 @@ $input = mysqli_query($koneksi, "INSERT INTO users (nama, username, password, em
 
 if ($input) {
     $id_user = mysqli_insert_id($koneksi);
-    // kategori awal untuk akun baru (bisa diubah/dihapus di menu Kategori)
-    mysqli_query($koneksi, "INSERT INTO kategori (id_user, nama_kategori, jenis) VALUES
-        ($id_user, 'Uang saku', 'Pemasukan'), ($id_user, 'Beasiswa', 'Pemasukan'),
-        ($id_user, 'Kerja paruh waktu', 'Pemasukan'), ($id_user, 'Makan dan minum', 'Pengeluaran'),
-        ($id_user, 'Kos dan tagihan', 'Pengeluaran'), ($id_user, 'Transport', 'Pengeluaran'),
-        ($id_user, 'Pendidikan', 'Pengeluaran')");
-
     session_regenerate_id(true);
     $_SESSION['id_user'] = $id_user;
     $_SESSION['nama'] = $_POST['nama'];

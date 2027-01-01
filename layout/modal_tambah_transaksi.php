@@ -29,8 +29,8 @@ $base = $base ?? '';
             <input type="number" class="form-control" id="nominal" name="nominal" min="1" step="1" placeholder="0" required>
           </div>
           <div class="mb-3">
-            <label for="keterangan" class="form-label">Keterangan</label>
-            <input type="text" class="form-control" id="keterangan" name="keterangan" maxlength="200" placeholder="contoh: Makan siang kantin" required>
+            <label for="keterangan" class="form-label">Keterangan <span class="muted fw-normal">(opsional)</span></label>
+            <input type="text" class="form-control" id="keterangan" name="keterangan" maxlength="200" placeholder="contoh: Makan siang kantin">
           </div>
           <div class="row">
             <div class="col-sm-6 mb-3">
@@ -39,6 +39,9 @@ $base = $base ?? '';
                 <option value="">Pilih kategori</option>
                 <?php echo pilihan_kategori($kategori); ?>
               </select>
+              <?php if (!$kategori) { ?>
+                <div class="form-text">Belum ada kategori. <a href="<?= $base ?>pages/kategori.php">Tambah kategori</a></div>
+              <?php } ?>
             </div>
             <div class="col-sm-6 mb-3">
               <label for="tanggal" class="form-label">Tanggal</label>

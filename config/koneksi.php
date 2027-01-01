@@ -11,7 +11,7 @@ mysqli_report(MYSQLI_REPORT_OFF);
 // melakukan koneksi ke db
 $koneksi = mysqli_connect($host, $user, $pass, $db);
 if (!$koneksi) {
-    echo "Gagal konek: " . die(mysqli_connect_error());
+    die("Gagal konek: " . mysqli_connect_error());
 }
 mysqli_set_charset($koneksi, "utf8mb4");
 ?>

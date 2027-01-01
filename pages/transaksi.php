@@ -28,7 +28,9 @@ if ($jenis != '') $where .= " AND k.jenis='$jenis'";
 if ($id_kat) $where .= " AND t.id_kategori='$id_kat'";
 if ($dari != '') $where .= " AND t.tanggal >= '$dari'";
 if ($sampai != '') $where .= " AND t.tanggal <= '$sampai'";
-$ada_filter = $q != '' || $jenis != '' || $id_kat || $dari != '' || $sampai != '';
+$ada_filter = $q != '' || $id_kat || $dari != '' || $sampai != '';
+$periode_salah = $dari != '' && $sampai != '' && $dari > $sampai;
+$kategori_filter = $jenis == '' ? $kategori : array_filter($kategori, fn($k) => $k['jenis'] == $jenis);
 
 // total hasil filter (dihitung dari database)
 $query = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah,
@@ -93,7 +95,7 @@ function link_hal(int $hal): string {
   <div class="card-title-row">
     <div class="seg" role="tablist" aria-label="Jenis transaksi">
       <?php foreach (['' => 'Semua', 'Pemasukan' => 'Pemasukan', 'Pengeluaran' => 'Pengeluaran'] as $val => $lbl) {
-          $param = $_GET; unset($param['hal']); $param['jenis'] = $val; ?>
+          $param = $_GET; unset($param['hal'], $param['kategori']); $param['jenis'] = $val; ?>
         <a href="transaksi.php?<?php echo h(http_build_query(array_filter($param))); ?>" class="<?php echo $jenis == $val ? 'active' : ''; ?>"><?php echo $lbl; ?></a>
       <?php } ?>
     </div>
@@ -114,7 +116,7 @@ function link_hal(int $hal): string {
       <label for="f-kategori" class="form-label">Kategori</label>
       <select class="form-select" id="f-kategori" name="kategori">
         <option value="">Semua kategori</option>
-        <?php echo pilihan_kategori($kategori, $id_kat); ?>
+        <?php echo pilihan_kategori($kategori_filter, $id_kat); ?>
       </select>
     </div>
     <div class="col-6 col-md-2">
@@ -129,9 +131,12 @@ function link_hal(int $hal): string {
       <button type="submit" class="btn btn-primary">Terapkan</button>
     </div>
     <?php if ($ada_filter) { ?>
-      <div class="col-12 small"><a href="transaksi.php" class="text-decoration-none"><i class="fas fa-times"></i> Hapus filter</a></div>
+      <div class="col-12 small"><a href="transaksi.php<?php echo $jenis != '' ? '?jenis=' . $jenis : ''; ?>" class="btn btn-outline-primary btn-sm"><i class="fas fa-rotate-left"></i> Reset filter</a></div>
     <?php } ?>
   </form>
+  <?php if ($periode_salah) { ?>
+    <div class="alert alert-warning">Tanggal "Dari" tidak boleh setelah tanggal "Sampai".</div>
+  <?php } ?>
 
   <div class="table-responsive">
   <table class="table">
@@ -159,7 +164,7 @@ function link_hal(int $hal): string {
         <tr>
           <td><?php echo $no++; ?></td>
           <td class="text-nowrap"><?php echo tgl($data['tanggal']); ?></td>
-          <td><?php echo h($data['keterangan']); ?></td>
+          <td><?php echo $data['keterangan'] != '' ? h($data['keterangan']) : '<span class="muted">-</span>'; ?></td>
           <td class="text-nowrap"><span class="cat-dot" style="background:<?php echo warna_kategori($data['nama_kategori']); ?>"></span><?php echo h($data['nama_kategori']); ?></td>
           <td><span class="<?php echo $masuk ? 'badge-in' : 'badge-out'; ?>"><?php echo $data['jenis']; ?></span></td>
           <td class="text-end text-nowrap <?php echo $masuk ? 'amt-in' : 'amt-out'; ?>"><?php echo ($masuk ? '+ ' : '- ') . rupiah($data['nominal']); ?></td>
@@ -178,7 +183,7 @@ function link_hal(int $hal): string {
             <a href="../proses/hapus_transaksi.php?id=<?php echo $data['id_transaksi']; ?>" class="btn btn-outline-danger btn-sm btn-konfirmasi"
                data-pesan="Yakin ingin menghapus transaksi ini?"
                data-ikon="warning" data-ya="Ya, Hapus">
-              <i class="fas fa-trash-alt"></i> Delete
+              <i class="fas fa-trash-alt"></i> Hapus
             </a>
           </td>
         </tr>
@@ -243,10 +248,10 @@ function link_hal(int $hal): string {
             <input type="number" class="form-control" id="edit-nominal" name="nominal" min="1" step="1" required>
           </div>
           <div class="mb-3">
-            <label for="edit-keterangan" class="form-label">Keterangan</label>
-            <input type="text" class="form-control" id="edit-keterangan" name="keterangan" maxlength="200" required>
+            <label for="edit-keterangan" class="form-label">Keterangan <span class="muted fw-normal">(opsional)</span></label>
+            <input type="text" class="form-control" id="edit-keterangan" name="keterangan" maxlength="200">
           </div>
-          <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Update</button></div>
+          <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Simpan</button></div>
         </form>
       </div>
     </div>

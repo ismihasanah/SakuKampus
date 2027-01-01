@@ -1,6 +1,6 @@
 <?php
 /* install.php — inisialisasi database SakuKampus
- * Jalankan sekali melalui browser: http://localhost/sakukampus/install.php
+ * Jalankan sekali melalui browser: http://localhost/sakukampus/database/install.php
  * 1) Menjalankan db.sql  → membuat database, tabel users/kategori/transaksi, akun demo & kategori
  * 2) Mengisi transaksi contoh 3 bulan (kebutuhan pokok mahasiswa) ke tabel transaksi
  * PERHATIAN: semua tabel dibuat ulang, data lama di database `sakukampus` akan hilang.
